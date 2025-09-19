@@ -14,9 +14,11 @@ import Resources from "./pages/Resources";
 import Forum from "./pages/Forum";
 import Admin from "./pages/Admin";
 import Assessment from "./pages/Assessment";
+import MyAppointments from "./pages/MyAppointments";
 import { Header } from "@/components/app/Header";
 import { CrisisFooter } from "@/components/app/CrisisFooter";
 import Register from "./pages/Register";
+import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import UpdateProfile from "./pages/Update-Profile";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -35,13 +37,15 @@ const App = () => (
               <Route path="/chat" element={<Chat />} />
               <Route path="/assessment" element={<Assessment />} />
               <Route path="/booking" element={<Booking />} />
+              <Route path="/my-appointments" element={<MyAppointments />} />
               <Route path="/resources" element={<Resources />} />
               <Route path="/forum" element={<Forum />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/login" element={<Login />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/update-profile" element={<UpdateProfile />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL \"*\" ROUTE */}
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>

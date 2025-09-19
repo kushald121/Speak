@@ -1,7 +1,7 @@
+
 import { Lock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
 
 const nav = [
   { to: "/", label: "Home" },
@@ -24,32 +25,11 @@ const nav = [
 export function Header() {
   const location = useLocation();
   const path = location.pathname;
-  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("authToken"));
-  const [pseudoId, setPseudoId] = useState(localStorage.getItem("pseudoId"));
+  const { token, pseudoId, logout } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const token = localStorage.getItem("authToken");
-      const storedPseudoId = localStorage.getItem("pseudoId");
-      setIsAuthenticated(!!token);
-      setPseudoId(storedPseudoId);
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('focus', handleStorageChange);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('focus', handleStorageChange);
-    };
-  }, []);
-
   const handleLogout = () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("pseudoId");
-    setIsAuthenticated(false);
-    setPseudoId(null);
+    logout();
     navigate("/login");
   };
 
@@ -76,7 +56,7 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          {isAuthenticated ? (
+          {token ? (
             <>
               <div className="hidden sm:flex items-center text-xs text-muted-foreground gap-1">
                 <Lock className="h-4 w-4" />

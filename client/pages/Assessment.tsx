@@ -1,44 +1,53 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AssessmentFlow } from '@/components/assessment/AssessmentFlow';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
-import type { RiskAssessment, User } from '@shared/types/assessment';
-import { RiskAssessmentService } from '@shared/services/risk.service';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
 
 export default function Assessment() {
   const navigate = useNavigate();
-  const [result, setResult] = useState<RiskAssessment | null>(null);
+  const { pseudoId } = useAuth(); // Get user's pseudoId from auth context
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const handleAssessmentComplete = async (phq9Responses: number[], gad7Responses: number[], freeTextResponse: string) => {
+  const handleAssessmentComplete = async (phq9Answers: number[], gad7Answers: number[], freeText: string) => {
+    if (!pseudoId) {
+        toast.error('You must be logged in to submit an assessment.');
+        navigate('/login');
+        return;
+    }
+
     setLoading(true);
-    setError(null);
-    
+
     try {
-      // For demo, using a hardcoded user ID - in real app would come from auth context
-      const userUuid = 'demo_user_123';
-      
-      const assessment = await RiskAssessmentService.assessRisk(userUuid, {
-        phq9Responses,
-        gad7Responses,
-        freeTextResponse
+      const response = await fetch('/api/assessment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+            phq9Answers, 
+            gad7Answers, 
+            freeText, 
+            userPseudoId: pseudoId 
+        }),
       });
 
-      setResult(assessment);
-      
-      // If crisis level, show immediate support options
-      if (assessment.overall_risk === 'crisis') {
-        // TODO: Show crisis resources modal
-        return;
+      if (!response.ok) {
+        throw new Error('Failed to submit assessment.');
       }
-      
-      // Navigate to booking with assessment result
-      navigate('/booking', { state: { assessment } });
-    } catch (err) {
-      setError('Assessment failed. Please try again.');
-      console.error(err);
+
+      const result = await response.json();
+
+      toast.success('Assessment submitted successfully!');
+
+      // Navigate to the booking page with the assessment result
+      navigate('/booking', { state: { assessmentResult: result } });
+
+    } catch (error) {
+      toast.error(error.message || 'An unknown error occurred.');
     } finally {
       setLoading(false);
     }
@@ -55,13 +64,6 @@ export default function Assessment() {
           Your responses will only be shared with your assigned counselor.
         </AlertDescription>
       </Alert>
-
-      {error && (
-        <Alert variant="destructive">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
 
       <AssessmentFlow 
         onComplete={handleAssessmentComplete}
