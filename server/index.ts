@@ -1,9 +1,12 @@
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import assessmentRouter from "./routes/assessment";
 import availabilityRouter from "./routes/availability";
+import authRouter from "./routes/auth"; // Import the auth router
+import { handleGetInstitutions } from "./routes/institutions";
 
 export function createServer() {
   const app = express();
@@ -12,6 +15,10 @@ export function createServer() {
   app.use(cors());
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
+
+  // API routes
+  app.use("/api/auth", authRouter); // Use the auth router
+  app.get("/api/institutions", handleGetInstitutions);
 
   // Example API routes
   app.get("/api/ping", (_req, res) => {
